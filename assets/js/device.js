@@ -1,5 +1,5 @@
 /* =====================================================================
-   AGAPAY — Virtual Carabiner Device
+   AGAPAY — Virtual Carabiner Device (maroon portal theme)
    Simulates the ESP32-S3 firmware flow against the real ingestion API:
    category lock -> camera wake -> MicroSD buffering -> transmit -> ACK.
    ===================================================================== */
@@ -10,6 +10,9 @@
   var config = window.AGAPAY_DEVICE_CONFIG || [];
   var csrf = window.AGAPAY_CSRF || '';
   var HOLD_MS = 1200;
+
+  var ACCENT = 'var(--accent)';
+  var ROSE = '#F7C6D1';
 
   var CATEGORY_COLORS = {
     'Police Assistance': '#3B82F6',
@@ -134,7 +137,7 @@
       'Police Assistance': { top: '#071129', bottom: '#24345C', accent: '#3B82F6', night: true, road: '#10141C' },
       'Medical Assistance': { top: '#96BFE2', bottom: '#E2F0FC', accent: '#10B981', night: false, road: '#3A3E46' },
       'Fire Assistance': { top: '#180908', bottom: '#802C0C', accent: '#EF4444', night: true, road: '#16161C' }
-    }[category] || { top: '#141826', bottom: '#46506E', accent: '#38BDF8', night: true, road: '#1A1E28' };
+    }[category] || { top: '#2A0E18', bottom: '#6E2A40', accent: '#8B1E3F', night: true, road: '#1A1018' };
 
     var sky = g.createLinearGradient(0, 0, 0, h * 0.8);
     sky.addColorStop(0, palette.top);
@@ -278,8 +281,8 @@
     g.fillStyle = vig;
     g.fillRect(0, 0, w, h);
 
-    // HUD
-    g.fillStyle = 'rgba(56,189,248,.9)';
+    // HUD (rose to match the AGAPAY maroon brand)
+    g.fillStyle = 'rgba(247,198,209,.92)';
     g.font = '600 15px "JetBrains Mono", Consolas, monospace';
     g.fillText('AGAPAY SAMPLE FRAME', 20, 32);
     g.fillStyle = 'rgba(226,232,240,.75)';
@@ -289,8 +292,7 @@
     g.fillStyle = 'rgba(226,232,240,.55)';
     g.fillText('CAMERA · 640×480 · JPEG', w - 20, h - 22);
     g.textAlign = 'left';
-    g.fillStyle = 'rgba(56,189,248,.35)';
-    g.strokeStyle = 'rgba(56,189,248,.35)';
+    g.strokeStyle = 'rgba(247,198,209,.4)';
     g.strokeRect(14, 14, w - 28, h - 28);
   }
 
@@ -670,7 +672,7 @@
   }
 
   /* ------------------------------------------------------------------
-   * API console
+   * API console (stays dark like a terminal, so amber/rose text remains legible)
    * ------------------------------------------------------------------ */
   function logApi(method, status, ms, payload, extraNote) {
     if (!dom.apiConsole) { return; }
@@ -974,7 +976,7 @@
         button.classList.remove('is-active', 'is-locked');
       });
       updateTelemetry();
-      A.toast('New report ready', 'Category lock cleared and temporary MicroSD buffer emptied.', { accent: '#38BDF8', duration: 4000 });
+      A.toast('New report ready', 'Category lock cleared and temporary MicroSD buffer emptied.', { accent: ACCENT, duration: 4000 });
     });
   }
 
@@ -1022,7 +1024,7 @@
       updateClock();
       A.toast('Time source set', state.timeSource === 'GNSS'
         ? 'NEO-M8N GNSS supplies the device timestamp.'
-        : 'DS3231 RTC supplies the backup device timestamp (labeled RTC on the dashboard).', { accent: '#38BDF8', duration: 4500 });
+        : 'DS3231 RTC supplies the backup device timestamp (labeled RTC on the dashboard).', { accent: ACCENT, duration: 4500 });
     });
   });
 

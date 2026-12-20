@@ -1,5 +1,5 @@
 /* =====================================================================
-   AGAPAY — Monitoring dashboard
+   AGAPAY — Monitoring dashboard (maroon portal theme)
    Polling feed, KPI cards, Leaflet map, report drawer, manual review.
    ===================================================================== */
 (function () {
@@ -8,6 +8,9 @@
   var A = window.AGAPAY;
   var esc = A.esc;
   var fmt = A.formatPht;
+
+  var ACCENT = 'var(--accent)';
+  var WARN = '#F59E0B';
 
   var CATEGORY_COLORS = {
     'Police Assistance': '#3B82F6',
@@ -56,10 +59,10 @@
     if (!badge) { return; }
     if (state.live) {
       badge.className = 'badge badge-accent';
-      badge.innerHTML = '<span class="badge-dot" style="background:#38BDF8"></span> Syncing · 3s';
+      badge.innerHTML = '<span class="badge-dot" style="background:var(--accent)"></span> Syncing · 3s';
     } else {
       badge.className = 'badge badge-neutral';
-      badge.innerHTML = '<span class="badge-dot" style="background:#94A3B8"></span> Paused';
+      badge.innerHTML = '<span class="badge-dot" style="background:var(--muted-2)"></span> Paused';
     }
   }
 
@@ -129,7 +132,7 @@
   }
 
   function iconFor(category) {
-    var color = CATEGORY_COLORS[category] || '#38BDF8';
+    var color = CATEGORY_COLORS[category] || '#8B1E3F';
     return L.divIcon({
       className: '',
       html: '<div class="marker-pin" style="background:' + color + ';color:' + color + '"></div>',
@@ -147,13 +150,14 @@
 
     withGps.forEach(function (report) {
       var marker = L.marker([Number(report.latitude), Number(report.longitude)], { icon: iconFor(report.category) });
+      // Popup colours use theme variables so they read correctly on the light maroon theme.
       var popup =
-        '<h4>' + esc(report.report_code) + '</h4>' +
-        '<div style="color:' + (CATEGORY_COLORS[report.category] || '#38BDF8') + ';font-weight:600">' + esc(report.category) + '</div>' +
-        (reportAddress(report) ? '<div style="color:#E2E8F0;margin-top:3px;font-weight:500">' + esc(reportAddress(report)) + '</div>' : '') +
-        '<div class="mono" style="color:#38BDF8;font-size:11px">' + esc(reportCoords(report)) + '</div>' +
-        '<div style="color:#94A3B8">' + esc(report.reporting_method) + ' · ' + esc(report.time_source) + '</div>' +
-        '<div style="color:#94A3B8">' + esc(fmt(report.server_received_at, false)) + '</div>' +
+        '<h4 style="color:var(--maroon-700,var(--text-strong))">' + esc(report.report_code) + '</h4>' +
+        '<div style="color:' + (CATEGORY_COLORS[report.category] || '#8B1E3F') + ';font-weight:600">' + esc(report.category) + '</div>' +
+        (reportAddress(report) ? '<div style="color:var(--text-strong);margin-top:3px;font-weight:500">' + esc(reportAddress(report)) + '</div>' : '') +
+        '<div class="mono" style="color:var(--accent);font-size:11px">' + esc(reportCoords(report)) + '</div>' +
+        '<div style="color:var(--muted)">' + esc(report.reporting_method) + ' · ' + esc(report.time_source) + '</div>' +
+        '<div style="color:var(--muted)">' + esc(fmt(report.server_received_at, false)) + '</div>' +
         '<div style="margin-top:6px"><a href="#" data-inspect="' + report.id + '">Inspect Report →</a></div>';
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
       marker.addTo(state.markers);
@@ -167,7 +171,7 @@
   function focusReportOnMap(report) {
     if (!state.map || !state.markerMap[report.id]) {
       if (report.gps_available !== 1) {
-        A.toast('Location Unavailable', 'This report was transmitted without a GNSS fix, so it cannot be plotted on the map.', { accent: '#F59E0B' });
+        A.toast('Location Unavailable', 'This report was transmitted without a GNSS fix, so it cannot be plotted on the map.', { accent: WARN });
       }
       return;
     }
@@ -241,7 +245,7 @@
       var badge = document.getElementById('syncState');
       if (badge) {
         badge.className = 'badge badge-warn';
-        badge.innerHTML = '<span class="badge-dot" style="background:#F59E0B"></span> Retrying';
+        badge.innerHTML = '<span class="badge-dot" style="background:' + WARN + '"></span> Retrying';
       }
       var body = document.getElementById('reportTableBody');
       if (body && state.firstLoad) {
@@ -262,6 +266,12 @@
     setText('kpiToday', n(stats.total_today));
     setText('kpiAll', n(stats.total_all));
     setText('kpiReviewed', n(stats.reviewed_all));
+
+    // "Active / Pending" = received but not yet reviewed; "Resolved" = reviewed (mockup KPI trio)
+    var pending = Math.max(0, Number(stats.total_all || 0) - Number(stats.reviewed_all || 0));
+    setText('kpiPending', n(pending));
+    setText('kpiActive', n(pending));
+    setText('kpiResolved', n(stats.reviewed_all));
 
     var categories = stats.categories || {};
     setText('kpiPolice', n((categories['Police Assistance'] || {}).all));
@@ -330,9 +340,9 @@
     state.firstLoad = true;
     loadReports();
     if (category) {
-      A.toast('Filtering by ' + category, 'The incident table and the Biñan City map now show only this category. Live polling keeps the filter applied.', { accent: CATEGORY_TOAST[category] || '#38BDF8', duration: 4000 });
+      A.toast('Filtering by ' + category, 'The incident table and the Biñan City map now show only this category. Live polling keeps the filter applied.', { accent: CATEGORY_TOAST[category] || ACCENT, duration: 4000 });
     } else {
-      A.toast('Showing all categories', 'The incident table and map are showing every assistance category again.', { accent: '#38BDF8', duration: 3000 });
+      A.toast('Showing all categories', 'The incident table and map are showing every assistance category again.', { accent: ACCENT, duration: 3000 });
     }
   }
 
@@ -444,13 +454,13 @@
       return;
     }
     feed.innerHTML = reports.slice(0, 8).map(function (report) {
-      var color = CATEGORY_COLORS[report.category] || '#38BDF8';
+      var color = CATEGORY_COLORS[report.category] || '#8B1E3F';
       return '<div class="feed-item" data-report-id="' + report.id + '" style="cursor:pointer">' +
         '<span class="feed-dot" style="background:' + color + '"></span>' +
         '<div class="feed-main">' +
           '<div class="feed-title">' + esc(report.category) + ' ' + methodBadge(report.reporting_method) + '</div>' +
           '<div class="feed-meta"><span class="mono">' + esc(report.report_code) + '</span><span>' + esc(report.device_code) + '</span>' +
-          (report.gps_available === 1 ? '' : '<span style="color:#FCD34D">Location Unavailable</span>') + '</div>' +
+          (report.gps_available === 1 ? '' : '<span style="color:#B45309;font-weight:600">Location Unavailable</span>') + '</div>' +
         '</div>' +
         '<span class="feed-time">' + esc(A.timeAgo(report.server_received_at)) + '</span>' +
       '</div>';
@@ -625,7 +635,7 @@
     var note = document.getElementById('reviewNote').value.trim();
     if (!reportId) { return; }
     if (status === 'REVIEWED' && note.length < 3) {
-      A.toast('Note required', 'Add a short human monitoring note before marking this report reviewed.', { accent: '#F59E0B' });
+      A.toast('Note required', 'Add a short human monitoring note before marking this report reviewed.', { accent: WARN });
       return;
     }
     try {
@@ -694,7 +704,7 @@
   });
   document.getElementById('refreshNow').addEventListener('click', function () {
     loadReports();
-    A.toast('Feed refreshed', 'Pulled the latest confirmed reports from the API.', { accent: '#38BDF8', duration: 3000 });
+    A.toast('Feed refreshed', 'Pulled the latest confirmed reports from the API.', { accent: ACCENT, duration: 3000 });
   });
 
   /* ---------------- SIM & cellular network panel ---------------- */

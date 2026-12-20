@@ -1,7 +1,7 @@
 /* =====================================================================
-   AGAPAY — shared UI behaviour
-   Theme persistence, sidebar, PHT clock, live-sync preference, toasts,
-   notification chime helpers.
+   AGAPAY — shared UI behaviour (maroon portal theme)
+   Theme persistence (light by default), sidebar, PHT clock, greeting,
+   live-sync preference, toasts, notification chime helpers.
    ===================================================================== */
 (function () {
   'use strict';
@@ -13,6 +13,21 @@
     live: 'agapay.liveSync'
   };
 
+  /* Brand palette taken from the AGAPAY mockup.
+     "var(...)" values follow the active theme; hex values are for canvas/Leaflet. */
+  var COLORS = {
+    accent: 'var(--accent)',
+    muted: 'var(--muted-2)',
+    warn: '#F59E0B',
+    ok: '#22C55E',
+    danger: '#EF4444',
+    police: '#3B82F6',
+    medical: '#10B981',
+    fire: '#EF4444',
+    maroon: '#8B1E3F',
+    rose: '#F7C6D1'
+  };
+
   function store(key, value) {
     try { localStorage.setItem(key, value); } catch (e) {}
   }
@@ -20,7 +35,7 @@
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
 
-  /* ---------- Theme ---------- */
+  /* ---------- Theme (light = mockup look, dark = dark maroon) ---------- */
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     var sun = document.querySelector('#themeToggle .icon-sun');
@@ -32,9 +47,10 @@
     window.dispatchEvent(new CustomEvent('agapay:theme', { detail: { theme: theme } }));
   }
 
+  applyTheme(read(STORAGE.theme) === 'dark' ? 'dark' : 'light');
+
   var toggle = document.getElementById('themeToggle');
   if (toggle) {
-    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
     toggle.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       store(STORAGE.theme, next);
@@ -43,6 +59,9 @@
   }
 
   /* ---------- Sidebar ---------- */
+  if (read(STORAGE.sidebar) === 'collapsed' && !window.matchMedia('(max-width: 760px)').matches) {
+    document.body.classList.add('sidebar-collapsed');
+  }
   var sidebarToggle = document.getElementById('sidebarToggle');
   if (sidebarToggle) {
     sidebarToggle.addEventListener('click', function () {
@@ -71,6 +90,19 @@
     if (dateEl) { dateEl.textContent = (dateFmt ? dateFmt.format(now) : now.toLocaleDateString()) + ' · PHT'; }
   }
   if (clockEl) { tickClock(); setInterval(tickClock, 1000); }
+
+  /* ---------- Dashboard greeting: "Good morning, ASI" ----------
+     HTML:  <h2 id="greeting" data-name="ASI"></h2>                    */
+  var greetEl = document.getElementById('greeting');
+  if (greetEl) {
+    var hour = 9;
+    try {
+      hour = Number(new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+    } catch (e) { hour = new Date().getHours(); }
+    var part = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+    var who = greetEl.getAttribute('data-name');
+    greetEl.textContent = part + (who ? ', ' + who : '');
+  }
 
   /* ---------- Chime preference ---------- */
   var chimeBtn = document.getElementById('chimeToggle');
@@ -229,6 +261,7 @@
   }
 
   window.AGAPAY = window.AGAPAY || {};
+  window.AGAPAY.COLORS = COLORS;
   window.AGAPAY.toast = toast;
   window.AGAPAY.chime = chime;
   window.AGAPAY.esc = escapeHtml;
